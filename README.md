@@ -108,9 +108,20 @@ Build Vercel hanya menjalankan `prisma generate && next build`. **Migrasi tidak 
 pnpm install
 docker compose -f docker/dev/docker-compose.yml up -d database
 pnpm prisma generate
-pnpm prisma migrate dev
+pnpm prisma migrate deploy
+docker exec -i dev-database-1 psql -U postgres -d wastranusa-db --single-transaction < prisma/dev-seeds/sample-data.sql
 pnpm dev
 ```
+
+Baris `docker exec` memuat **data contoh** (1 toko, 24 produk, 24 artikel ensiklopedia) dari [prisma/dev-seeds/sample-data.sql](prisma/dev-seeds/sample-data.sql). Jalankan sekali pada database yang masih kosong. Jika ingin mengulang dari awal: `docker compose -f docker/dev/docker-compose.yml down`, lalu ulangi dari `up -d database`.
+
+Akun dummy dari data contoh:
+
+| Peran  | Email             | Password       |
+| ------ | ----------------- | -------------- |
+| Admin  | `admin@test.com`  | `Admin@12345`  |
+| Pembeli | `user@test.com`  | `User@12345`   |
+| Penjual (toko "Toko Simulasi") | `seller@test.com` | `seller@12345` |
 
 Buka `http://localhost:3000`. Pastikan di `.env` hanya **satu** pasangan `DATABASE_URL` / `DIRECT_URL` yang aktif, dan `BETTER_AUTH_URL='http://localhost:3000'`.
 
