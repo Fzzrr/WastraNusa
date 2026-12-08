@@ -6,7 +6,11 @@ import { addressService } from '@/services/address.service';
 // GET /api/addresses — list all addresses for the authenticated user
 export const GET = withApiAuth(async ({ userId }) => {
   const addresses = await addressService.getAddresses(userId);
-  return jsend.success(addresses);
+
+  return jsend.success({
+    addresses: addresses,
+    count: addresses.length,
+  });
 });
 
 // POST /api/addresses — create a new address
