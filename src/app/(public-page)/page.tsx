@@ -1,3 +1,4 @@
+import NewsMain from '@/components/berita/berita-main';
 import {
   CategoryFilter,
   EncyclopediaSection,
@@ -23,6 +24,8 @@ export default function HomePage() {
       </section>
 
       <ProductCatalog />
+
+      <NewsMain />
 
       <EncyclopediaSection />
 
