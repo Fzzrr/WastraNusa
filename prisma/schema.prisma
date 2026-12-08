@@ -282,6 +282,7 @@ model CustomerAddress {
   label         String
   recipientName String
   phone         String
+  emailAddress  String
 
   province    String
   city        String
