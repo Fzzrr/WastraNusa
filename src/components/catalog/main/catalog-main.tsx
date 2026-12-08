@@ -3,13 +3,14 @@
 import { CatalogFiltersSidebar } from '@/components/catalog/main/catalog-filters-sidebar';
 import type { PricePresetKey } from '@/components/catalog/main/catalog-filters-sidebar';
 import { Gender } from '@/generated/prisma/enums';
+import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import {
   CATALOG_PAGE_SIZE,
   DEFAULT_CATALOG_SORT,
   useProductCatalog,
 } from '@/hooks/use-product-catalog';
 import type { ProductCatalogSortBy } from '@/types/product';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { CatalogMainHeader } from './catalog-main-header';
 import { CatalogPagination } from './catalog-pagination';
@@ -53,10 +54,33 @@ function parsePriceInput(value: string): number | undefined {
   return Number.isFinite(numericValue) ? numericValue : undefined;
 }
 
-export function CatalogMain({ initialCategory }: { initialCategory?: string }) {
+function buildCatalogUrl(category?: string, search?: string) {
+  const params = new URLSearchParams();
+  if (category) {
+    params.set('type', category);
+  }
+  if (search) {
+    params.set('q', search);
+  }
+  const query = params.toString();
+  return query ? `/catalog?${query}` : '/catalog';
+}
+
+export function CatalogMain({
+  initialCategory,
+  initialSearch,
+}: {
+  initialCategory?: string;
+  initialSearch?: string;
+}) {
   const [activeSort, setActiveSort] =
     useState<ProductCatalogSortBy>(DEFAULT_CATALOG_SORT);
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
+  const [prevInitialCategory, setPrevInitialCategory] =
+    useState(initialCategory);
+  const [searchInput, setSearchInput] = useState(initialSearch ?? '');
+  const debouncedSearch = useDebouncedValue(searchInput.trim());
+  const hasMountedRef = useRef(false);
   const [selectedIsland, setSelectedIsland] = useState<string>();
   const [selectedSize, setSelectedSize] = useState<string>();
   const [selectedGender, setSelectedGender] = useState<Gender>();
@@ -67,12 +91,36 @@ export function CatalogMain({ initialCategory }: { initialCategory?: string }) {
   const [maxPriceInput, setMaxPriceInput] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
 
+  if (initialCategory !== prevInitialCategory) {
+    setPrevInitialCategory(initialCategory);
+    setSelectedCategory(initialCategory);
+  }
+
+  useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      return;
+    }
+
+    const currentParams = new URLSearchParams(window.location.search);
+    const nextUrl = buildCatalogUrl(selectedCategory, debouncedSearch);
+    const currentUrl = buildCatalogUrl(
+      currentParams.get('type') || undefined,
+      currentParams.get('q') || undefined,
+    );
+
+    if (nextUrl !== currentUrl) {
+      window.history.replaceState(null, '', nextUrl);
+    }
+  }, [debouncedSearch, selectedCategory]);
+
   const filters = useMemo(
     () => ({
       minPrice: parsePriceInput(minPriceInput),
       maxPrice: parsePriceInput(maxPriceInput),
       island: selectedIsland,
       clothingType: selectedCategory,
+      q: debouncedSearch || undefined,
       size: selectedSize,
       gender: selectedGender,
       inStock: inStockOnly ? true : undefined,
@@ -80,6 +128,7 @@ export function CatalogMain({ initialCategory }: { initialCategory?: string }) {
     }),
     [
       activeSort,
+      debouncedSearch,
       inStockOnly,
       maxPriceInput,
       minPriceInput,
@@ -111,6 +160,7 @@ export function CatalogMain({ initialCategory }: { initialCategory?: string }) {
     setCurrentPage(1);
     setActiveSort('newest');
     setSelectedCategory(undefined);
+    setSearchInput('');
     setSelectedIsland(undefined);
     setSelectedSize(undefined);
     setSelectedGender(undefined);
@@ -178,11 +228,22 @@ export function CatalogMain({ initialCategory }: { initialCategory?: string }) {
             onResetFilters={resetFilters}
           />
 
-          <div>
+          <div className="min-w-0">
             <CatalogProductToolbar
               activeSort={activeSort}
               sortOptions={Catalog_SORT_OPTIONS}
               productCount={meta?.totalItems ?? products.length}
+              searchValue={searchInput}
+              categories={meta?.categories ?? []}
+              selectedCategory={selectedCategory}
+              onSearchChange={(value) => {
+                setCurrentPage(1);
+                setSearchInput(value);
+              }}
+              onCategoryChange={(value) => {
+                setCurrentPage(1);
+                setSelectedCategory(value);
+              }}
               onSortChange={(sortValue) => {
                 setCurrentPage(1);
                 setActiveSort(sortValue);

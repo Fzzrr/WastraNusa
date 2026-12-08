@@ -15,7 +15,10 @@ import {
 import type { Metadata } from 'next';
 
 type Props = {
-  searchParams: Promise<{ type?: string | string[] }>;
+  searchParams: Promise<{
+    type?: string | string[];
+    q?: string | string[];
+  }>;
 };
 
 export const metadata: Metadata = {
@@ -25,14 +28,15 @@ export const metadata: Metadata = {
 };
 
 export default async function CatalogPage({ searchParams }: Props) {
-  const { type } = await searchParams;
-  const initialCategory = typeof type === 'string' ? type : undefined;
+  const { type, q } = await searchParams;
+  const initialCategory =
+    typeof type === 'string' && type.trim() ? type.trim() : undefined;
+  const initialSearch =
+    typeof q === 'string' && q.trim() ? q.trim() : undefined;
 
-  // Prefetch the first page exactly as CatalogMain asks for it: same key,
-  // and the same query string read the same way as /api/products. A failed
-  // prefetch just falls back to the client fetch.
   const filters = {
     clothingType: initialCategory,
+    q: initialSearch,
     sortBy: DEFAULT_CATALOG_SORT,
   };
   const queryClient = new QueryClient();
@@ -52,10 +56,12 @@ export default async function CatalogPage({ searchParams }: Props) {
     },
   });
 
-  // Remount on ?type= change so footer links work while already on /catalog.
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <CatalogMain key={initialCategory} initialCategory={initialCategory} />
+      <CatalogMain
+        initialCategory={initialCategory}
+        initialSearch={initialSearch}
+      />
     </HydrationBoundary>
   );
 }
