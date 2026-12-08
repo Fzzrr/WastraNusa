@@ -43,7 +43,16 @@ function normalizeCheckoutSession(raw: unknown): CheckoutSessionData | null {
       price: Number(item.price ?? 0),
       quantity: Number(item.quantity ?? 1),
     }))
-    .filter((item) => item.cartItemId && item.productId && item.quantity > 0);
+    // sesudah
+    .filter(
+      (item) =>
+        item.cartItemId &&
+        item.productId &&
+        Number.isInteger(item.quantity) &&
+        item.quantity > 0 &&
+        Number.isFinite(item.price) &&
+        item.price >= 0,
+    );
 
   if (items.length === 0) return null;
 
