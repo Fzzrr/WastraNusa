@@ -1,190 +1,229 @@
-# WastraNusa - Indonesian Traditional Clothing Encyclopedia & Marketplace
+<div align="center">
 
-A web-based digital encyclopedia of Indonesian traditional clothing combined with an online store selling authentic traditional garments. We maintain inventory sourced from local artisans, enabling customers to explore cultural knowledge and purchase curated products while supporting cultural preservation and sustainable development (SDG 11.4).
+<img src="public/logo.png" alt="Logo WastraNusa" width="140" />
 
-## Tech Stack
+# WastraNusa
 
-- **Framework:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4
-- **Database:** PostgreSQL + Prisma 7 (`@prisma/adapter-pg`)
-- **Auth:** Better Auth (email & password, Google OAuth)
-- **Pembayaran:** Midtrans (sandbox) · **Email:** Nodemailer (SMTP) · **Chatbot:** Google Gemini
-- **Hosting:** Vercel · **Database cloud:** Neon (PostgreSQL)
-- **Paket:** pnpm · **Test:** Vitest
+**Ensiklopedia digital dan marketplace busana tradisional Indonesia.**
+Pelajari ceritanya, lalu miliki langsung dari pengrajin lokal.
 
-## Gambaran Lingkungan
+[![CI](https://github.com/Fzzrr/WastraNusa/actions/workflows/ci.yml/badge.svg)](https://github.com/Fzzrr/WastraNusa/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Fzzrr/WastraNusa?color=8B1E3F)](https://github.com/Fzzrr/WastraNusa/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)
+![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 
-Project ini berjalan di tiga lingkungan. Masing-masing punya **database terpisah**, sehingga data satu lingkungan tidak muncul di lingkungan lain.
+[Fitur](#-fitur) · [Teknologi](#-teknologi) · [Mulai Cepat](#-mulai-cepat) · [Konfigurasi](#-konfigurasi) · [Deploy](#-deploy) · [Kontribusi](#-kontribusi)
 
-| | Local | Dev (server) | Production |
-|---|---|---|---|
-| Alamat | `http://localhost:3000` | `https://<alamat-branch-dev>.vercel.app` | domain production di Vercel |
-| Branch Git | branch apa pun | `dev` | `main` |
-| Database | PostgreSQL di Docker | Neon project `wastranusa-dev` | Neon project `wastranusa-prod` |
-| Konfigurasi env | file `.env` | Vercel → scope **Preview** | Vercel → scope **Production** |
-| Cara jalan | `pnpm dev` | push ke `dev` | push / merge ke `main` |
+</div>
 
-> Alamat dev dan production tiap anggota tim bisa dilihat di Vercel → Settings → Domains. Alamat dev biasanya berbentuk `wastra-nusa-git-dev-<akun>.vercel.app` dan dilindungi **Vercel Authentication** (harus login Vercel untuk membukanya).
+---
 
-## Prasyarat
+## Tentang
 
-- Node.js **24** (sama dengan [Dockerfile dev](docker/dev/Dockerfile); minimal 20.9)
-- [pnpm](https://pnpm.io/) (`npm install -g pnpm`)
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) untuk database lokal
-- Akun Neon dan Vercel jika bekerja dengan server dev / production
+WastraNusa menggabungkan dua hal dalam satu platform: **ensiklopedia** yang mendokumentasikan kain dan busana tradisional dari berbagai daerah di Indonesia, dan **toko online** yang menjual produk autentik dari pengrajin lokal. Pengunjung bisa belajar tentang asal-usul dan makna sebuah wastra, lalu membelinya di tempat yang sama.
 
-## Variabel Environment
+Proyek ini mendukung pelestarian budaya dan pembangunan berkelanjutan (SDG 11.4: melindungi warisan budaya dunia).
 
-Salin `.env.example` menjadi `.env`, lalu isi. File `.env` **jangan pernah di-commit** (hanya file bernama persis `.env` yang di-ignore oleh git, jadi jangan membuat salinan seperti `.env.neon` di dalam repo).
+## ✨ Fitur
 
-| Variabel | Fungsi | Catatan |
-|---|---|---|
-| `DATABASE_URL` | Koneksi database untuk aplikasi | Di Neon pakai URL **pooled** (host ada `-pooler`) |
-| `DIRECT_URL` | Koneksi database untuk migrasi Prisma | Di Neon pakai URL **unpooled** (host tanpa `-pooler`) |
-| `BETTER_AUTH_SECRET` | Kunci penanda sesi | String acak, wajib ada |
-| `BETTER_AUTH_URL` | Alamat situs | Persis alamat situs, **tanpa path dan tanpa `/` di akhir** |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Login Google | Alamat situs harus didaftarkan di Google Cloud Console |
-| `MIDTRANS_CLIENT_KEY`, `MIDTRANS_SERVER_KEY` | Pembayaran | Key **sandbox** |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM` | Email verifikasi dan reset password | |
-| `GEMINI_API_KEY`, `GEMINI_MODEL` | Chatbot ensiklopedia | |
-| `LOG_LEVEL` | Tingkat log | Default `info` |
+<table>
+  <tr>
+    <td width="33%" valign="top">
 
-`BETTER_AUTH_URL` berbeda di tiap lingkungan: `http://localhost:3000`, alamat dev, dan alamat production.
+### 📚 Ensiklopedia
+- Artikel busana tradisional per daerah
+- Pencarian artikel dan fitur menyukai artikel
+- Chatbot berbasis Google Gemini
+- Gambar dari Wikimedia Commons
 
-## Setup Database
+  </td>
+    <td width="33%" valign="top">
 
-### 1. Database lokal (Docker)
+### 🛍️ Marketplace
+- Katalog produk dengan varian dan filter
+- Keranjang dan checkout
+- Pembayaran lewat Midtrans
+- Alamat pengiriman tersimpan dan ongkos kirim
+- Live chat pembeli dengan penjual
 
-```bash
-docker compose -f docker/dev/docker-compose.yml up -d database
-```
+  </td>
+    <td width="33%" valign="top">
 
-Di `.env`, host database untuk `pnpm dev` adalah `localhost`:
+### 🧵 Penjual & Admin
+- Pengajuan menjadi penjual
+- Profil toko, inventori, dan pesanan
+- Dashboard statistik penjual dan admin
+- Kelola artikel dan verifikasi penjual
 
-```env
-DATABASE_URL='postgresql://postgres:postgres@localhost:5432/wastranusa-db'
-DIRECT_URL='postgresql://postgres:postgres@localhost:5432/wastranusa-db'
-```
+  </td>
+  </tr>
+</table>
 
-Host `database` (di `.env.example`) hanya dikenali **di dalam** jaringan Docker Compose, bukan dari `pnpm dev` di komputer Anda. Container ini belum memakai volume, jadi jangan jalankan `docker compose down` kecuali Anda siap kehilangan datanya.
+Setiap pengguna masuk dengan salah satu dari tiga peran: **pembeli**, **penjual**, atau **admin**. Autentikasi memakai email dan password atau akun Google, lengkap dengan verifikasi email dan reset password.
 
-### 2. Migrasi skema
+## 🧰 Teknologi
 
-Skema ada di `prisma/schema.prisma` dan riwayat migrasinya di `prisma/migrations/`.
+| Lapisan | Teknologi |
+|---|---|
+| Framework | Next.js 16 (App Router), React 19, TypeScript |
+| Tampilan | Tailwind CSS 4, shadcn/ui, Radix UI |
+| Data fetching | TanStack Query, React Hook Form, Zod |
+| Database | PostgreSQL dengan Prisma 7 (`@prisma/adapter-pg`) |
+| Autentikasi | Better Auth (email dan password, Google OAuth) |
+| Pembayaran | Midtrans (sandbox) |
+| Email | Nodemailer (SMTP) |
+| AI | Google Gemini |
+| Kualitas kode | ESLint, Prettier, Husky, Vitest |
+| Paket | pnpm |
 
-```bash
-pnpm prisma generate        # buat Prisma Client (wajib setelah pull / ganti skema)
-pnpm prisma migrate dev     # LOKAL: terapkan migrasi dan buat migrasi baru
-pnpm prisma migrate deploy  # NEON (dev / prod): hanya menerapkan migrasi yang belum ada
-pnpm prisma migrate status  # cek status migrasi (hanya membaca)
-```
+## 🚀 Mulai Cepat
 
-> **Jangan** menjalankan `migrate dev` atau `migrate reset` ke database Neon. `migrate reset` menghapus seluruh isi database. Jika Prisma menawarkan reset karena "drift", jawab **No**.
+### Prasyarat
 
-### 3. Neon (dev dan production)
+- [Node.js](https://nodejs.org/) 22 atau lebih baru
+- [pnpm](https://pnpm.io/) 10 atau lebih baru
+- [Docker](https://www.docker.com/products/docker-desktop/) untuk database lokal (atau PostgreSQL sendiri)
 
-Ada dua project Neon: `wastranusa-dev` dan `wastranusa-prod`. Nama branch di dalamnya sama-sama `main`; yang membedakan lingkungan adalah **project**, bukan nama branch.
-
-Mengambil URL koneksi: buka project → **Connect**.
-
-- Nyalakan **Connection pooling** → salin URL → `DATABASE_URL`.
-- Matikan **Connection pooling** → salin URL → `DIRECT_URL`.
-
-Jika koneksi gagal karena `channel_binding`, hapus `&channel_binding=require` dari kedua URL.
-
-Menerapkan migrasi ke Neon dari komputer lokal:
-
-1. **Production:** buat branch cadangan di Neon dulu (menu *Branches → Create branch*).
-2. Di `.env`, beri `#` pada pasangan `DATABASE_URL` / `DIRECT_URL` yang aktif, lalu aktifkan **hanya satu** pasangan Neon yang dituju.
-3. `pnpm prisma migrate status`, lalu `pnpm prisma migrate deploy`.
-4. **Segera kembalikan** `.env` ke database lokal. Jika pasangan production dibiarkan aktif, `pnpm dev` akan menulis ke database production.
-
-Build Vercel hanya menjalankan `prisma generate && next build`. **Migrasi tidak otomatis**: setiap migrasi baru harus diterapkan manual ke Neon dev lalu Neon prod, sebelum kode yang membutuhkannya di-deploy.
-
-## Menjalankan Project
-
-### Local
+### Langkah
 
 ```bash
+# 1. Ambil kode dan pasang dependensi
+git clone https://github.com/Fzzrr/WastraNusa.git
+cd WastraNusa
 pnpm install
+
+# 2. Siapkan konfigurasi, lalu isi nilainya (lihat bagian Konfigurasi)
+cp .env.example .env
+
+# 3. Jalankan database PostgreSQL
 docker compose -f docker/dev/docker-compose.yml up -d database
+
+# 4. Buat Prisma Client dan terapkan skema database
 pnpm prisma generate
 pnpm prisma migrate deploy
-docker exec -i dev-database-1 psql -U postgres -d wastranusa-db --single-transaction < prisma/dev-seeds/sample-data.sql
+
+# 5. Jalankan aplikasi
 pnpm dev
 ```
 
-Baris `docker exec` memuat **data contoh** (1 toko, 24 produk, 24 artikel ensiklopedia) dari [prisma/dev-seeds/sample-data.sql](prisma/dev-seeds/sample-data.sql). Jalankan sekali pada database yang masih kosong. Jika ingin mengulang dari awal: `docker compose -f docker/dev/docker-compose.yml down`, lalu ulangi dari `up -d database`.
+Buka <http://localhost:3000>.
 
-Akun dummy dari data contoh:
+> Container database belum memakai volume, jadi data hilang jika container dihapus (`docker compose down`).
 
-| Peran  | Email             | Password       |
-| ------ | ----------------- | -------------- |
-| Admin  | `admin@test.com`  | `Admin@12345`  |
-| Pembeli | `user@test.com`  | `User@12345`   |
-| Penjual (toko "Toko Simulasi") | `seller@test.com` | `seller@12345` |
+### Data contoh (opsional)
 
-Buka `http://localhost:3000`. Pastikan di `.env` hanya **satu** pasangan `DATABASE_URL` / `DIRECT_URL` yang aktif, dan `BETTER_AUTH_URL='http://localhost:3000'`.
+Untuk mengisi database kosong dengan 1 toko, 24 produk, dan 24 artikel, jalankan sekali:
 
-Alternatif dengan Docker penuh (database + migrasi + aplikasi): `docker compose -f docker/dev/docker-compose.yml up --build` (host database memakai `database`, sesuai `.env.example`).
+```bash
+docker compose -f docker/dev/docker-compose.yml exec -T database \
+  psql -U postgres -d wastranusa-db --single-transaction < prisma/dev-seeds/sample-data.sql
+```
 
-### Server Dev (Vercel Preview)
+Akun yang ikut dibuat (hanya untuk lokal):
 
-1. Terapkan migrasi baru ke Neon `wastranusa-dev` (lihat bagian Neon).
-2. Pastikan variabel di Vercel → Settings → Environment Variables untuk scope **Preview** lengkap, terutama:
-   - `BETTER_AUTH_URL` = alamat branch dev, tanpa path dan tanpa `/` di akhir.
-   - `DATABASE_URL` (pooled) dan `DIRECT_URL` (unpooled) dari project `wastranusa-dev`.
-   - `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, dan variabel SMTP.
-3. Push ke branch `dev`. Vercel membuat deployment Preview otomatis.
-4. Perubahan variabel baru berlaku setelah **Redeploy**.
-5. Buka alamat dev (login Vercel dulu), lalu cek `…/api/auth/ok` → harus `{"ok":true}`.
+| Peran | Email | Password |
+|---|---|---|
+| Admin | `admin@test.com` | `Admin@12345` |
+| Pembeli | `user@test.com` | `User@12345` |
+| Penjual | `seller@test.com` | `seller@12345` |
 
-### Production
+### Dengan Docker penuh
 
-1. Terapkan migrasi baru ke Neon `wastranusa-prod` (dengan branch cadangan), **sebelum** merge.
-2. Merge `dev` ke `main` lewat pull request. Vercel men-deploy production otomatis.
-3. Pastikan variabel scope **Production** benar, terutama `BETTER_AUTH_URL` = domain production dan `DATABASE_URL` / `DIRECT_URL` dari `wastranusa-prod`.
-4. Setelah deploy **Ready**, cek `…/api/auth/ok`, login, dan halaman utama.
+Database, migrasi, dan aplikasi sekaligus:
 
-Variabel Vercel bertipe *Sensitive* tidak bisa dilihat setelah disimpan. Jika ragu nilainya benar, masukkan ulang.
+```bash
+docker compose -f docker/dev/docker-compose.yml up --build
+```
 
-## Login Google
+Pada mode ini ganti `localhost` dengan `database` di `DATABASE_URL` dan `DIRECT_URL`.
 
-Setiap alamat situs (lokal, dev, production) harus terdaftar di Google Cloud Console → OAuth client:
+## ⚙️ Konfigurasi
 
-- **Authorized JavaScript origins:** `https://<alamat-situs>`
-- **Authorized redirect URIs:** `https://<alamat-situs>/api/auth/callback/google`
+Semua konfigurasi ada di file `.env` (contoh lengkap di [.env.example](.env.example)).
 
-Untuk lokal: `http://localhost:3000` dan `http://localhost:3000/api/auth/callback/google`. Jika consent screen masih berstatus *Testing*, hanya email di daftar **Test users** yang bisa login. Gunakan **Publish app** agar pengguna umum bisa login.
+| Variabel | Fungsi | Wajib |
+|---|---|---|
+| `DATABASE_URL` | Koneksi database untuk aplikasi. Di Neon gunakan URL *pooled* | ✅ |
+| `DIRECT_URL` | Koneksi database untuk migrasi Prisma. Di Neon gunakan URL *unpooled* | ✅ |
+| `BETTER_AUTH_SECRET` | Kunci penanda sesi, berupa string acak | ✅ |
+| `BETTER_AUTH_URL` | Alamat situs, tanpa path dan tanpa `/` di akhir | ✅ |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Login dengan Google | ✅ |
+| `MIDTRANS_CLIENT_KEY`, `MIDTRANS_SERVER_KEY` | Pembayaran (key sandbox) | ✅ |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Email verifikasi dan reset password | ✅ |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | Chatbot ensiklopedia | ✅ |
+| `EMAIL_FROM` | Alamat pengirim email | |
+| `ORDER_PAYMENT_TIMEOUT_MINUTES` | Batas waktu pembayaran pesanan (bawaan 30 menit) | |
+| `LOG_LEVEL` | Tingkat log (bawaan `info`) | |
 
-## Perintah Berguna
+**Login Google.** Daftarkan alamat situs di Google Cloud Console → OAuth client:
+
+- Authorized JavaScript origins: `http://localhost:3000`
+- Authorized redirect URIs: `http://localhost:3000/api/auth/callback/google`
+
+Untuk server lain, ganti dengan alamat situs tersebut.
+
+**Pembayaran.** Atur *Payment Notification URL* di dashboard Midtrans ke `https://<alamat-situs>/api/webhooks/midtrans`.
+
+## 🗄️ Database
+
+Skema ada di [prisma/schema.prisma](prisma/schema.prisma) dan riwayat migrasi di [prisma/migrations](prisma/migrations).
+
+```bash
+pnpm prisma generate        # buat Prisma Client (jalankan setelah pull atau ganti skema)
+pnpm prisma migrate dev     # lokal: terapkan migrasi dan buat migrasi baru
+pnpm prisma migrate deploy  # server: terapkan migrasi yang belum dijalankan
+pnpm prisma migrate status  # cek status migrasi (hanya membaca)
+pnpm prisma studio          # GUI untuk melihat isi database
+```
+
+> Jangan menjalankan `migrate dev` atau `migrate reset` ke database server. `migrate reset` menghapus seluruh isinya.
+
+## 🧪 Perintah
 
 | Perintah | Fungsi |
 |---|---|
 | `pnpm dev` | Server pengembangan |
 | `pnpm build` | `prisma generate` lalu build produksi |
 | `pnpm start` | Jalankan hasil build |
-| `pnpm lint` | ESLint |
-| `pnpm test` | Vitest |
+| `pnpm lint` | Cek kode dengan ESLint |
 | `pnpm format:check` / `pnpm format:write` | Cek / rapikan format dengan Prettier |
-| `pnpm prisma studio` | GUI untuk melihat isi database aktif di `.env` |
+| `pnpm test` | Jalankan tes dengan Vitest |
 
-## Troubleshooting
+## 🌐 Deploy
+
+WastraNusa siap dijalankan di [Vercel](https://vercel.com/) dengan database [Neon](https://neon.tech/) (atau PostgreSQL lain).
+
+1. Hubungkan repositori ke Vercel, lalu isi semua variabel di bagian [Konfigurasi](#️-konfigurasi) pada **Settings → Environment Variables**.
+2. Pastikan `BETTER_AUTH_URL` sama persis dengan domain situs.
+3. Terapkan migrasi ke database server sebelum men-deploy kode yang membutuhkannya: `pnpm prisma migrate deploy` dengan `DATABASE_URL` / `DIRECT_URL` mengarah ke database tersebut. Build Vercel hanya menjalankan `prisma generate && next build`, migrasi **tidak** otomatis.
+4. Setelah deploy selesai, cek `https://<alamat-situs>/api/auth/ok`. Hasilnya harus `{"ok":true}`.
+
+Perubahan variabel environment baru berlaku setelah *redeploy*.
+
+## 🩺 Troubleshooting
 
 | Gejala | Penyebab | Solusi |
 |---|---|---|
-| `P1001: Can't reach database server` | Database tidak berjalan atau URL salah | Jalankan Docker, cek `DATABASE_URL` / `DIRECT_URL` aktif di `.env` |
-| `PrismaClient` tidak punya properti/tabel baru | Prisma Client belum diperbarui | `pnpm prisma generate` |
-| Login: *"alamat situs ini belum diizinkan"* | `BETTER_AUTH_URL` tidak sama dengan alamat yang dibuka | Samakan persis, lalu redeploy |
-| Login: `404` di `/api/auth/sign-in/email` | `BETTER_AUTH_URL` memuat path (mis. `/login`) | Isi hanya `https://<domain>`, redeploy. Cek `…/api/auth/ok` |
-| Login: *"Email atau password salah"* padahal benar | Situs membaca database yang tidak berisi akun itu (mis. membuka alamat `git-main` = production, bukan dev) | Pastikan alamat dan database sesuai lingkungan. Cek tab Network di browser |
+| `P1001: Can't reach database server` | Database belum jalan atau URL salah | Jalankan Docker, periksa `DATABASE_URL` dan `DIRECT_URL` |
+| Error `PrismaClient` tidak punya tabel atau properti baru | Prisma Client belum diperbarui | `pnpm prisma generate` |
+| Login: *"alamat situs ini belum diizinkan"* | `BETTER_AUTH_URL` tidak sama dengan alamat yang dibuka | Samakan persis, lalu restart atau redeploy |
+| Login: `404` di `/api/auth/sign-in/email` | `BETTER_AUTH_URL` memuat path | Isi hanya `https://<domain>` |
 | Google: `redirect_uri_mismatch` | Alamat belum terdaftar di OAuth client | Daftarkan origin dan redirect URI, tunggu beberapa menit |
-| Build Vercel gagal | Berbagai sebab | Buka Build Logs, lihat baris merah sebelum `exited with 1` |
-| Tabel `shop_profile` / `conversation` tidak ada | Migrasi belum diterapkan ke database itu | `pnpm prisma migrate deploy` ke database yang dituju |
+| Tabel tidak ditemukan | Migrasi belum diterapkan | `pnpm prisma migrate deploy` |
+| Koneksi Neon gagal karena `channel_binding` | Opsi tidak didukung klien | Hapus `&channel_binding=require` dari URL |
 
-## Catatan Diketahui
+## 📌 Catatan
 
-- **Live chat** memakai Server-Sent Events dengan event bus di memori proses. Di Vercel (serverless) pesan baru tidak diteruskan antar instance, sehingga tidak realtime. Di `pnpm dev` berjalan normal. Solusi yang dipertimbangkan: polling atau layanan pub/sub.
+- **Live chat** memakai Server-Sent Events dengan event bus di memori proses. Di lingkungan serverless seperti Vercel, pesan baru tidak diteruskan antar instance sehingga tidak *realtime*. Di `pnpm dev` dan server Node biasa berjalan normal.
 
-## Contributing
+## 🤝 Kontribusi
 
-We welcome contributions to help improve and expand our platform! Please take a look at our [Contributing Guidelines](CONTRIBUTING.md) for more details on how to get started and the submission process.
+Kontribusi sangat disambut. Baca [panduan kontribusi](CONTRIBUTING.md) untuk alur kerja, format commit, dan standar kode.
+
+## 📄 Lisensi
+
+Dirilis di bawah [Lisensi MIT](LICENSE).
