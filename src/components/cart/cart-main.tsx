@@ -182,19 +182,6 @@ export function CartMain() {
 
   const handleDeleteSelected = () => {
     if (selectedIds.length === 0) return;
-
-    const selectedItems = items.filter((item) => selectedIds.includes(item.id));
-
-    const selectedNames = selectedItems.map((item) => item.name).join(', '); // Gabungin nama
-
-    const remainingCount = items.length - selectedIds.length; // Jumlah produk sisa
-
-    const confirmed = window.confirm(
-      `Hapus ${selectedNames}? ${remainingCount} produk lain tetap di keranjang.`,
-    );
-
-    if (!confirmed) return;
-
     removeMultiple({ cartItemIds: selectedIds });
   };
 
@@ -205,8 +192,14 @@ export function CartMain() {
   const handleRemoveOutOfStock = () => {
     if (outOfStockIds.length === 0) return;
 
+    const outOfStockItems = items.filter((item) => item.stock <= 0);
+
+    const outOfStockNames = outOfStockItems.map((item) => item.name).join(', ');
+
+    const remainingCount = items.length - outOfStockIds.length;
+
     const confirmed = window.confirm(
-      `Hapus ${outOfStockIds.length} produk habis dari keranjang?`,
+      `Hapus ${outOfStockNames}? ${remainingCount} produk lain tetap di keranjang.`,
     );
 
     if (!confirmed) return;

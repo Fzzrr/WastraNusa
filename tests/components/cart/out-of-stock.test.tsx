@@ -48,10 +48,17 @@ afterEach(() => {
 });
 
 describe('hapus produk habis', { tags: ['frontend'] }, () => {
-  it('tombol tidak muncul tanpa produk habis', () => {
+  it('konfirmasi menyebut semua nama produk habis dan jumlah produk lain', () => {
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+
     vi.mocked(useCart).mockReturnValue({
       data: {
-        items: [cartItem('available-1', 'Batik Kawung', 150000, 5)],
+        items: [
+          cartItem('available-1', 'Batik Kawung', 150000, 5),
+          cartItem('available-2', 'Kain A', 180000, 4),
+          cartItem('sold-1', 'Tenun Ikat', 200000, 0),
+          cartItem('sold-2', 'Kain B', 250000, 0),
+        ],
       },
       isLoading: false,
       error: null,
@@ -59,9 +66,15 @@ describe('hapus produk habis', { tags: ['frontend'] }, () => {
 
     render(<CartMain />);
 
-    expect(
-      screen.queryByRole('button', { name: /Hapus produk habis/ }),
-    ).toBeNull();
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: /Hapus produk habis \(2\)/,
+      }),
+    );
+
+    expect(confirmSpy).toHaveBeenCalledWith(
+      'Hapus Tenun Ikat, Kain B? 2 produk lain tetap di keranjang.',
+    );
   });
 
   it('batal konfirmasi tidak menghapus', () => {
