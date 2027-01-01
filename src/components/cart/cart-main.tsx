@@ -182,6 +182,19 @@ export function CartMain() {
 
   const handleDeleteSelected = () => {
     if (selectedIds.length === 0) return;
+
+    const selectedItems = items.filter((item) => selectedIds.includes(item.id));
+
+    const selectedNames = selectedItems.map((item) => item.name).join(', '); // Gabungin nama
+
+    const remainingCount = items.length - selectedIds.length; // Jumlah produk sisa
+
+    const confirmed = window.confirm(
+      `Hapus ${selectedNames}? ${remainingCount} produk lain tetap di keranjang.`,
+    );
+
+    if (!confirmed) return;
+
     removeMultiple({ cartItemIds: selectedIds });
   };
 
