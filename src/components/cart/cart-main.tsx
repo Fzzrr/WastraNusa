@@ -139,6 +139,10 @@ export function CartMain() {
     () => items.filter((item) => item.stock > 0).map((item) => item.id),
     [items],
   );
+  const outOfStockIds = useMemo(
+    () => items.filter((item) => item.stock <= 0).map((item) => item.id),
+    [items],
+  );
   const selectedIds = useMemo(
     () => selectableIds.filter((id) => !excludedIds.includes(id)),
     [selectableIds, excludedIds],
@@ -183,6 +187,18 @@ export function CartMain() {
 
   const handleRemoveItem = (id: string) => {
     removeMultiple({ cartItemIds: [id] });
+  };
+
+  const handleRemoveOutOfStock = () => {
+    if (outOfStockIds.length === 0) return;
+
+    const confirmed = window.confirm(
+      `Hapus ${outOfStockIds.length} produk habis dari keranjang?`,
+    );
+
+    if (!confirmed) return;
+
+    removeMultiple({ cartItemIds: outOfStockIds });
   };
 
   // Calculate totals based on selected items
@@ -281,6 +297,7 @@ export function CartMain() {
               onUpdateQty={handleUpdateQuantity}
               onDeleteSelected={handleDeleteSelected}
               onRemoveItem={handleRemoveItem}
+              onRemoveOutOfStock={handleRemoveOutOfStock}
             />
           </div>
           <div className="mt-6 lg:sticky lg:top-6 lg:col-span-4 lg:mt-0">

@@ -47,6 +47,7 @@ function setup(overrides: Partial<React.ComponentProps<typeof CartList>> = {}) {
     onUpdateQty: vi.fn(),
     onDeleteSelected: vi.fn(),
     onRemoveItem: vi.fn(),
+    onRemoveOutOfStock: vi.fn(),
     ...overrides,
   };
   render(<CartList {...props} />);

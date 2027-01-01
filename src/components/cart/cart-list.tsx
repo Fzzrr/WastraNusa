@@ -30,6 +30,7 @@ interface CartListProps {
   onUpdateQty: (id: string, delta: number) => void;
   onDeleteSelected: () => void;
   onRemoveItem: (id: string) => void;
+  onRemoveOutOfStock: () => void;
 }
 
 export function CartList({
@@ -40,8 +41,12 @@ export function CartList({
   onUpdateQty,
   onDeleteSelected,
   onRemoveItem,
+  onRemoveOutOfStock,
 }: CartListProps) {
-  const selectableCount = items.filter((item) => item.stock > 0).length;
+  const availableItems = items.filter((item) => item.stock > 0); //Filter untuk item yang masih ada
+  const outOfStockItems = items.filter((item) => item.stock <= 0); //Filter untuk item yang sudah habis
+
+  const selectableCount = availableItems.length;
   const isAllSelected =
     selectableCount > 0 && selectedIds.length === selectableCount;
 
@@ -58,7 +63,7 @@ export function CartList({
             onChange={onToggleAll}
           />
           <span className="text-sm font-bold text-[#2f4f3f]">
-            Pilih Semua ({items.length})
+            Pilih Semua ({availableItems.length})
           </span>
         </label>
         {selectedCount > 0 ? (
@@ -78,7 +83,7 @@ export function CartList({
       </div>
 
       <div className="space-y-3">
-        {items.map((product, index) => (
+        {availableItems.map((product, index) => (
           <CartItem
             key={product.id}
             item={product}
@@ -90,6 +95,39 @@ export function CartList({
           />
         ))}
       </div>
+
+      {outOfStockItems.length > 0 ? (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#fffdf8] px-4 py-3 shadow-[0_1px_2px_rgba(60,41,15,0.04),0_8px_24px_rgba(89,69,38,0.06)] ring-1 ring-[#e8dfd0]">
+            <span className="text-sm font-bold text-[#2f4f3f]">
+              Produk habis ({outOfStockItems.length})
+            </span>
+
+            <Button
+              variant="outline"
+              className="h-8 cursor-pointer gap-1.5 rounded-xl border-[#f0cfc7] bg-white px-3 text-xs font-bold text-[#b04a3a] hover:bg-[#f6e1dd] hover:text-[#9a3b2d]"
+              onClick={onRemoveOutOfStock}
+            >
+              <Trash2 className="size-3.5" />
+              Hapus produk habis ({outOfStockItems.length})
+            </Button>
+          </div>
+
+          <div className="space-y-3">
+            {outOfStockItems.map((product, index) => (
+              <CartItem
+                key={product.id}
+                item={product}
+                index={index}
+                isSelected={false}
+                onToggle={() => onToggleItem(product.id)}
+                onUpdateQty={(delta: number) => onUpdateQty(product.id, delta)}
+                onRemove={() => onRemoveItem(product.id)}
+              />
+            ))}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

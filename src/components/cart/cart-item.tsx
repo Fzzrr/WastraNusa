@@ -25,8 +25,9 @@ export function CartItem({
   onUpdateQty,
   onRemove,
 }: CartItemProps) {
-  const isAtMin = item.quantity <= 1;
-  const isAtMax = item.quantity >= item.stock;
+  const isUnavailable = item.stock <= 0;
+  const isAtMin = isUnavailable || item.quantity <= 1;
+  const isAtMax = isUnavailable || item.quantity >= item.stock;
 
   return (
     <div
